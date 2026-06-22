@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>紡ぎエンジニアリング（Tsumugi Engineering）</title>
+<meta name="description" content="ハーネスエンジニアリング × コンテキストエンジニアリングを統合し、AIエージェントチームが厚い文脈の中で自律稼働する仕組みを設計する技術体系。">
+<meta property="og:title" content="紡ぎエンジニアリング（Tsumugi Engineering）">
+<meta property="og:description" content="厚い文脈 × 自律制御で、最高品質の成果物を紡ぎ出す。">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0d1117;
+    --bg-soft:#11161e;
+    --panel:#161b22;
+    --panel-2:#1c2230;
+    --border:#262d3a;
+    --border-soft:#1f2630;
+    --text:#e6edf3;
+    --text-dim:#9aa7b4;
+    --text-faint:#6b7785;
+    --accent:#7c9eff;
+    --accent-2:#d6a36e;     /* 糸・紡ぎの色 */
+    --accent-3:#67d3a8;
+    --warn:#e3b341;
+    --block:#f87171;
+    --suggest:#7c9eff;
+    --code-bg:#0a0e14;
+    --radius:12px;
+    --maxw:880px;
+    --sidebar:280px;
+    --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Segoe UI",Meiryo,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:var(--sans);line-height:1.8;
+    font-size:16px;-webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.86em}
+
+  /* ===== Layout ===== */
+  .layout{display:flex;min-height:100vh}
+  .sidebar{
+    width:var(--sidebar);flex-shrink:0;position:sticky;top:0;height:100vh;
+    overflow-y:auto;border-right:1px solid var(--border);
+    background:var(--bg-soft);padding:28px 0 60px;
+  }
+  .sidebar-brand{padding:0 24px 20px;border-bottom:1px solid var(--border-soft);margin-bottom:14px}
+  .sidebar-brand .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.02em}
+  .spindle{width:22px;height:22px;flex-shrink:0}
+  .sidebar-brand .sub{color:var(--text-faint);font-size:12px;margin-top:6px;font-family:var(--mono)}
+  .nav{padding:0 12px}
+  .nav a{
+    display:block;color:var(--text-dim);font-size:13.5px;padding:7px 12px;
+    border-radius:8px;border-left:2px solid transparent;line-height:1.45;
+  }
+  .nav a:hover{color:var(--text);background:var(--panel);text-decoration:none}
+  .nav a.active{color:var(--accent);border-left-color:var(--accent);background:var(--panel)}
+  .nav .num{color:var(--text-faint);font-family:var(--mono);font-size:11.5px;margin-right:8px}
+  .nav .group{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);padding:16px 14px 6px;font-weight:600}
+
+  .main{flex:1;min-width:0;display:flex;justify-content:center;padding:0 40px}
+  .content{width:100%;max-width:var(--maxw);padding:64px 0 120px}
+
+  /* ===== Hero ===== */
+  .hero{margin-bottom:64px}
+  .eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-2);margin-bottom:18px}
+  .hero h1{font-size:clamp(30px,5vw,46px);line-height:1.25;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+  .hero .en{font-family:var(--mono);color:var(--text-faint);font-size:16px;letter-spacing:.04em;margin-bottom:24px}
+  .hero .lede{font-size:19px;color:var(--text-dim);line-height:1.7;max-width:660px}
+  .hero .lede strong{color:var(--text);font-weight:600}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+  .pill{font-family:var(--mono);font-size:12px;color:var(--text-dim);background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:5px 13px}
+
+  /* ===== Sections ===== */
+  section{margin-bottom:72px;scroll-margin-top:24px}
+  h2{font-size:27px;font-weight:750;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:12px}
+  h2 .h-num{font-family:var(--mono);font-size:15px;color:var(--accent);font-weight:600}
+  .sec-sub{color:var(--text-faint);font-size:14px;margin:0 0 26px;font-family:var(--mono)}
+  h3{font-size:18px;font-weight:700;margin:38px 0 14px;color:var(--text)}
+  h4{font-size:15px;font-weight:700;margin:24px 0 10px;color:var(--accent-3);letter-spacing:.01em}
+  p{margin:0 0 16px;color:var(--text)}
+  p.dim{color:var(--text-dim)}
+  strong{color:#fff;font-weight:650}
+  hr{border:0;border-top:1px solid var(--border-soft);margin:56px 0}
+  ul,ol{margin:0 0 18px;padding-left:22px}
+  li{margin:6px 0;color:var(--text-dim)}
+  li strong{color:var(--text)}
+
+  /* ===== Tables ===== */
+  .table-wrap{overflow-x:auto;margin:0 0 22px;border:1px solid var(--border);border-radius:var(--radius)}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:480px}
+  th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--border-soft);vertical-align:top}
+  th{background:var(--panel-2);color:var(--text);font-weight:650;font-size:13px;white-space:nowrap}
+  td{color:var(--text-dim)}
+  td strong{color:var(--text)}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:rgba(124,158,255,.04)}
+  .row-hl td{background:rgba(214,163,110,.07)}
+  .row-hl td strong{color:var(--accent-2)}
+
+  /* ===== Code / pre ===== */
+  pre{
+    background:var(--code-bg);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px 20px;overflow-x:auto;margin:0 0 22px;
+    font-family:var(--mono);font-size:13px;line-height:1.65;color:#c9d4e0;
+  }
+  pre .c{color:var(--text-faint)}
+  pre .k{color:var(--accent-2)}
+  .callout{
+    border:1px solid var(--border);border-left:3px solid var(--accent);
+    background:var(--panel);border-radius:10px;padding:16px 20px;margin:0 0 22px;
+  }
+  .callout .label{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
+  .callout.tsumugi{border-left-color:var(--accent-2)}
+  .callout.tsumugi .label{color:var(--accent-2)}
+  .callout p:last-child{margin-bottom:0}
+
+  /* ===== Diagram: framework overview ===== */
+  .diagram{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin:0 0 24px}
+  .dia-title{text-align:center;font-weight:700;font-size:15px;margin-bottom:4px}
+  .dia-sub{text-align:center;color:var(--accent-2);font-size:13px;margin-bottom:24px;font-family:var(--mono)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .dia-card{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+  .dia-card h5{margin:0 0 4px;font-size:14px;color:var(--text)}
+  .dia-card .tag{font-size:11.5px;color:var(--text-faint);font-family:var(--mono);margin-bottom:12px}
+  .dia-card ul{margin:0;padding-left:18px;font-size:13px}
+  .dia-card li{margin:4px 0;color:var(--text-dim)}
+  .dia-merge{display:flex;justify-content:center;margin:16px 0}
+  .dia-merge .box{background:var(--panel-2);border:1px solid var(--accent);border-radius:10px;padding:10px 22px;font-size:13.5px;color:var(--text);text-align:center}
+  .dia-foot{text-align:center;color:var(--text-dim);font-size:13px;margin-top:18px;line-height:1.7}
+  .arrow-down{text-align:center;color:var(--text-faint);font-size:18px;line-height:1;margin:2px 0}
+
+  /* ===== Nested context layers ===== */
+  .layers{margin:0 0 24px}
+  .layer{border-radius:12px;padding:18px 20px;border:1px solid var(--border)}
+  .layer.l1{background:rgba(124,158,255,.06);border-color:rgba(124,158,255,.3)}
+  .layer.l2{background:rgba(103,211,168,.06);border-color:rgba(103,211,168,.3);margin:14px 0 0}
+  .layer.l3{background:rgba(214,163,110,.08);border-color:rgba(214,163,110,.35);margin:14px 0 0}
+  .layer .lh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .layer .badge{font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 9px;border-radius:6px}
+  .l1 .badge{background:rgba(124,158,255,.18);color:var(--accent)}
+  .l2 .badge{background:rgba(103,211,168,.18);color:var(--accent-3)}
+  .l3 .badge{background:rgba(214,163,110,.2);color:var(--accent-2)}
+  .layer .lh strong{font-size:15px}
+  .layer .meta{color:var(--text-faint);font-size:12.5px}
+  .layer p{margin:8px 0 0;color:var(--text-dim);font-size:14px}
+
+  /* ===== Step flow ===== */
+  .phase-block{margin:0 0 20px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .phase-head{background:var(--panel-2);padding:10px 18px;font-size:13px;font-weight:650;color:var(--accent-2);font-family:var(--mono);letter-spacing:.03em}
+  .step{display:flex;gap:14px;padding:14px 18px;border-top:1px solid var(--border-soft)}
+  .step:first-of-type{border-top:0}
+  .step .n{flex-shrink:0;width:26px;height:26px;border-radius:7px;background:var(--panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:600}
+  .step .t strong{display:block;font-size:14.5px;color:var(--text);margin-bottom:2px}
+  .step .t span{font-size:13px;color:var(--text-dim)}
+
+  /* ===== Severity badges ===== */
+  .sev{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 8px;border-radius:5px;letter-spacing:.04em}
+  .sev.block{background:rgba(248,113,113,.16);color:var(--block)}
+  .sev.warn{background:rgba(227,179,65,.16);color:var(--warn)}
+  .sev.suggest{background:rgba(124,158,255,.16);color:var(--suggest)}
+
+  /* ===== Innovation cards ===== */
+  .innov{border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin:0 0 18px;background:var(--panel)}
+  .innov .ihead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .innov .ibadge{font-family:var(--mono);font-size:12px;font-weight:700;color:#0d1117;background:var(--accent-2);border-radius:7px;padding:3px 10px;flex-shrink:0}
+  .innov h4{margin:0;color:var(--text);font-size:16px}
+  .innov .flow{font-family:var(--mono);font-size:12.5px;color:var(--accent-3);background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;line-height:1.7;margin:12px 0;white-space:pre-wrap}
+
+  /* ===== Footer ===== */
+  footer{border-top:1px solid var(--border);padding:36px 0 0;margin-top:40px;color:var(--text-faint);font-size:13px}
+  footer .quote{color:var(--accent-2);font-size:15px;font-style:italic;margin-bottom:16px}
+
+  /* mobile nav toggle */
+  .menu-btn{display:none}
+  @media(max-width:980px){
+    .sidebar{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.5)}
+    .sidebar.open{transform:translateX(0)}
+    .main{padding:0 20px}
+    .content{padding:80px 0 80px}
+    .menu-btn{display:flex;align-items:center;gap:8px;position:fixed;top:14px;left:14px;z-index:60;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:var(--sans)}
+    .two-col{grid-template-columns:1fr}
+    .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
+    .scrim.open{display:block}
+  }
+</style>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn">☰ 目次</button>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">
+        <svg class="spindle" viewBox="0 0 24 24" fill="none" stroke="#d6a36e" stroke-width="1.6" stroke-linecap="round">
+          <path d="M12 2v20"/><path d="M7 4c3 1.5 7 1.5 10 0"/><path d="M7 20c3-1.5 7-1.5 10 0"/>
+          <ellipse cx="12" cy="12" rx="6" ry="3.4"/>
+        </svg>
+        紡ぎエンジニアリング
+      </div>
+      <div class="sub">Tsumugi Engineering</div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#intro"><span class="num">00</span>概要</a>
+      <div class="group">情報基盤 + 制御構造</div>
+      <a href="#define"><span class="num">01</span>定義と位置づけ</a>
+      <a href="#metaphor"><span class="num">02</span>3技術の比較と紡ぎのメタファー</a>
+      <a href="#steps"><span class="num">03</span>9ステップ思考プロセス</a>
+      <div class="group">コンテキスト設計</div>
+      <a href="#context"><span class="num">04</span>3層コンテキストモデル</a>
+      <div class="group">ハーネス設計</div>
+      <a href="#harness"><span class="num">05</span>制御構造の4要素</a>
+      <a href="#team"><span class="num">06</span>エージェントチーム設計</a>
+      <a href="#workflow"><span class="num">07</span>制作ワークフロー</a>
+      <a href="#comm"><span class="num">08</span>コミュニケーション規約</a>
+      <a href="#guideline"><span class="num">09</span>適用ガイドライン</a>
+      <div class="group">統合</div>
+      <a href="#gctms"><span class="num">10</span>GCTMSフレームワーク統合</a>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="content">
+
+      <!-- HERO -->
+      <header class="hero" id="intro">
+        <div class="eyebrow">Harness × Context Engineering</div>
+        <h1>紡ぎエンジニアリング</h1>
+        <div class="en">Tsumugi Engineering</div>
+        <p class="lede">
+          ハーネスエンジニアリング（制御構造）とコンテキストエンジニアリング（情報基盤）を統合し、
+          <strong>AIエージェントチームが厚い文脈の中で自律的に稼働し、相互にチェックし合う仕組み</strong>を設計する技術体系。
+          糸車で糸を紡ぐように、複数の専門視点を撚り合わせて、最高品質の成果物を紡ぎ出す。
+        </p>
+        <div class="pill-row">
+          <span class="pill">3層コンテキスト</span>
+          <span class="pill">品質ゲート</span>
+          <span class="pill">フィードバックループ</span>
+          <span class="pill">エスカレーションパス</span>
+          <span class="pill">GCTMS統合</span>
+          <span class="pill">2層アーキテクチャ</span>
+        </div>
+      </header>
+
+      <!-- 01 DEFINE -->
+      <section id="define">
+        <h2><span class="h-num">01</span>定義と位置づけ</h2>
+        <p class="sec-sub"># 厚い文脈 × 自律制御で、最高品質の成果物を紡ぎ出す</p>
+        <p>
+          紡ぎエンジニアリングとは、AIエージェントが<strong>厚い文脈の中で自律的に稼働し、相互にチェックし合う仕組み</strong>を設計する技術体系である。
+          制御構造が「走り方」を守り、情報基盤が「方向」を定める。両輪が揃うことで、エージェントは正しい方向に自律的に走る。
+        </p>
+
+        <div class="diagram">
+          <div class="dia-title">紡ぎエンジニアリング（Tsumugi Engineering）</div>
+          <div class="dia-sub">「厚い文脈 × 自律制御で、最高品質の成果物を紡ぎ出す」</div>
+          <div class="two-col">
+            <div class="dia-card">
+              <h5>ハーネスエンジニアリング</h5>
+              <div class="tag">制御構造</div>
+              <ul>
+                <li>品質ゲート</li>
+                <li>ガードレール</li>
+                <li>フィードバックループ</li>
+                <li>エスカレーションパス</li>
+              </ul>
+            </div>
+            <div class="dia-card">
+              <h5>コンテキストエンジニアリング</h5>
+              <div class="tag">情報基盤</div>
+              <ul>
+                <li>3層コンテキスト</li>
+                <li>情報の流れの設計</li>
+                <li>参照ドキュメント体系</li>
+                <li>ライブ情報の取り込み</li>
+              </ul>
+            </div>
+          </div>
+          <div class="arrow-down">▼</div>
+          <div class="dia-merge">
+            <div class="box">プロンプトエンジニアリング<br><span style="color:var(--text-faint);font-size:12px">個々の対話の技術</span></div>
+          </div>
+          <div class="dia-foot">
+            制御構造が「走り方」を守り、情報基盤が「方向」を定める。<br>
+            両輪が揃うことで、エージェントは正しい方向に自律的に走る。
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 METAPHOR -->
+      <section id="metaphor">
+        <h2><span class="h-num">02</span>3技術の比較と紡ぎのメタファー</h2>
+        <p class="sec-sub"># 馬・地図・馬具、そして糸車</p>
+
+        <h3>3技術の比較</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>技術</th><th>比喩</th><th>問い</th><th>対象</th></tr></thead>
+            <tbody>
+              <tr><td>プロンプトエンジニアリング</td><td>馬への「声かけ」</td><td>この1回、どう指示するか？</td><td>単発の対話</td></tr>
+              <tr><td>コンテキストエンジニアリング</td><td>馬に見せる「地図と荷物」</td><td>何を背負わせ、どの道を見せるか？</td><td>情報の流れ</td></tr>
+              <tr><td>ハーネスエンジニアリング</td><td>馬具（手綱・鞍・柵）の設計</td><td>馬が自分で走っても安全な仕組みをどう作るか？</td><td>制御構造全体</td></tr>
+              <tr class="row-hl"><td><strong>紡ぎエンジニアリング</strong></td><td><strong>糸車で糸を紡ぐ一連の工程</strong></td><td><strong>厚い文脈の中で、自律的に最高品質を出し続けるには？</strong></td><td><strong>情報基盤 + 制御構造の全体</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>紡ぎのメタファー</h3>
+        <p class="dim">糸車で糸を紡ぎ、布を織り上げる工程の一つひとつが、設計要素に対応する。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>紡ぎの工程</th><th>対応する設計要素</th></tr></thead>
+            <tbody>
+              <tr><td>原料（繊維）</td><td><strong>コンテキスト</strong> — 設計書、参加者情報、前回の成果、最新情報</td></tr>
+              <tr><td>糸車の枠組み</td><td><strong>ハーネス</strong> — 品質ゲート、ガードレール、エスカレーションパス</td></tr>
+              <tr><td>紡ぎ手</td><td><strong>AIエージェントチーム</strong> — 各専門視点からの制作・レビュー</td></tr>
+              <tr><td>よりをかける</td><td><strong>フィードバックループ</strong> — 相互チェックで品質を高める</td></tr>
+              <tr><td>糸の検査</td><td><strong>品質検査官のクロスレビュー</strong> — 矛盾・漏れ・品質低下の検出</td></tr>
+              <tr><td>撚糸</td><td><strong>エージェントチームの統合</strong> — 単一視点では出せない品質の実現</td></tr>
+              <tr><td>織り上がった布</td><td><strong>完成した成果物</strong> — 全体として一貫性のある高品質なアウトプット</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 03 STEPS -->
+      <section id="steps">
+        <h2><span class="h-num">03</span>9ステップ思考プロセス</h2>
+        <p class="sec-sub"># 「紡ぎエンジニアリングで設計して」と指示されたら、この全ステップを順に思考する</p>
+
+        <div class="phase-block">
+          <div class="phase-head">コンテキスト設計 — 情報基盤を整える（Step ①〜③）</div>
+          <div class="step"><div class="n">1</div><div class="t"><strong>プロジェクトコンテキストの確認</strong><span>不変の前提（ミッション・KPI・関係者・思想）を読み込む</span></div></div>
+          <div class="step"><div class="n">2</div><div class="t"><strong>セッション/タスクコンテキストの構築</strong><span>当該タスク固有の情報（GOAL・前提条件・次への接続）を整理する</span></div></div>
+          <div class="step"><div class="n">3</div><div class="t"><strong>ライブコンテキストの取り込み</strong><span>最新の状況（フィードバック・制約変更・環境変化）を反映する</span></div></div>
+        </div>
+
+        <div class="phase-block">
+          <div class="phase-head">ハーネス設計 — 制御構造を組む（Step ④〜⑦）</div>
+          <div class="step"><div class="n">4</div><div class="t"><strong>自律の範囲を定義する</strong><span>各エージェントが自分で判断してよい範囲と、人間に聞くべき範囲</span></div></div>
+          <div class="step"><div class="n">5</div><div class="t"><strong>ガードレールを設計する</strong><span>品質ゲート（チェック項目・合格条件・不合格時処理）</span></div></div>
+          <div class="step"><div class="n">6</div><div class="t"><strong>フィードバックループを設計する</strong><span>エージェント同士の相互チェックの仕組み（種類・最大回数）</span></div></div>
+          <div class="step"><div class="n">7</div><div class="t"><strong>エスカレーションパスを設計する</strong><span>ガードレールに触れたとき、誰に・どう伝えるか</span></div></div>
+        </div>
+
+        <div class="phase-block">
+          <div class="phase-head">プロンプト設計 — 個々の対話を書く（Step ⑧〜⑨）</div>
+          <div class="step"><div class="n">8</div><div class="t"><strong>コンテキストの流れを設計する</strong><span>各エージェントに「いつ・何を・どの順番で」渡すか</span></div></div>
+          <div class="step"><div class="n">9</div><div class="t"><strong>個々のプロンプトを設計する</strong><span>①〜⑧が確定して初めて、具体的な指示文を書く</span></div></div>
+        </div>
+
+        <h3>各手法が対象とするステップ</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>手法</th><th>対象ステップ</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr><td>プロンプトエンジニアリング</td><td>⑨のみ</td><td>その場限りの良い出力</td></tr>
+              <tr><td>コンテキストエンジニアリング</td><td>①〜③ + ⑧⑨</td><td>再現性のある良い出力</td></tr>
+              <tr><td>ハーネスエンジニアリング</td><td>④〜⑨</td><td>自律的だが文脈が薄い</td></tr>
+              <tr class="row-hl"><td><strong>紡ぎエンジニアリング</strong></td><td><strong>①〜⑨の全て</strong></td><td><strong>厚い文脈の中で自律的に最高品質を出し続ける</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 04 CONTEXT -->
+      <section id="context">
+        <h2><span class="h-num">04</span>3層コンテキストモデル</h2>
+        <p class="sec-sub"># 各エージェントが作業開始前に読み込む情報を、更新頻度に応じた3層で管理する</p>
+
+        <div class="layers">
+          <div class="layer l1">
+            <div class="lh"><span class="badge">Layer 1</span><strong>プロジェクトコンテキスト</strong><span class="meta">不変の前提 — プロジェクト全体を貫く「北極星」</span></div>
+            <p>ミッションと哲学 / KPIと到達目標 / 関係者のプロフィール / 思想・原則 / 技術スタックと制約。原則変更なし。</p>
+            <div class="layer l2">
+              <div class="lh"><span class="badge">Layer 2</span><strong>タスクコンテキスト</strong><span class="meta">タスク毎 — 「今回の戦場」の地図</span></div>
+              <p>GOAL / 前タスクからの引き継ぎ / 次タスクへの接続 / 設計制約 / 対象者の現在地。タスク開始時に構築する。</p>
+              <div class="layer l3">
+                <div class="lh"><span class="badge">Layer 3</span><strong>ライブコンテキスト</strong><span class="meta">随時更新 — 「今この瞬間」の最新情報</span></div>
+                <p>フィードバック結果 / 実際のスキル・進捗 / 制約変更 / つまずき報告・想定外の事態。情報が得られ次第、即時反映。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="label">ライブ取り込みルール</div>
+          <p>情報が入った時点で、プロデューサーが「ライブ更新」を全エージェントに通達。
+          <strong>品質ゲート通過前なら即時反映</strong>、<strong>通過後なら次のフィードバックループで反映</strong>する。</p>
+        </div>
+      </section>
+
+      <!-- 05 HARNESS -->
+      <section id="harness">
+        <h2><span class="h-num">05</span>ハーネス設計 — 制御構造の4要素</h2>
+        <p class="sec-sub"># 自律の範囲 / 品質ゲート / フィードバックループ / エスカレーションパス</p>
+
+        <h3>5-1. 自律の範囲定義</h3>
+        <p class="dim">各エージェントに「自分で判断してよいこと」と「人間に確認が必要なこと」を明確に定義する。</p>
+        <h4>人間へのエスカレーション条件（共通の絶対ルール）</h4>
+        <ol>
+          <li>プロジェクトの根幹設計の変更が必要な場合</li>
+          <li>スケジュール・時間配分の変更が必要な場合</li>
+          <li>KPIの達成が困難と判断される場合</li>
+          <li>個人情報に基づく判断が必要な場合</li>
+          <li>予算・リソース配分の変更が必要な場合</li>
+        </ol>
+
+        <h3>5-2. 品質ゲート設計</h3>
+        <p class="dim">各ステップ間に設置する自動チェックポイント。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>チェック項目</th><th>合格条件</th><th>不合格時の処理</th></tr></thead>
+            <tbody><tr><td>何をチェックするか</td><td>どうなっていればOKか</td><td>NGの場合の具体的アクション</td></tr></tbody>
+          </table>
+        </div>
+
+        <h3>5-3. フィードバックループ設計</h3>
+        <p class="dim">3種類のループで構成する。</p>
+        <h4>Loop A — 即時フィードバック（同ステップ内）</h4>
+        <pre><span class="c"># 自己チェックして自動修正</span>
+エージェントが成果物を作成 → 自己チェック（品質ゲート） → 不合格なら自動修正
+<span class="k">最大回数: 3回</span>（3回で解決しない場合はエスカレーション）</pre>
+        <h4>Loop B — 相互フィードバック（ステップ間）</h4>
+        <pre><span class="c"># 専門視点で他エージェントをレビュー</span>
+前ステップの成果物を受け取る → 専門視点でレビュー → 指摘を返す → 修正 → 再レビュー
+<span class="k">最大回数: 2回</span>（2回で解決しない場合は上位エージェントが介入）</pre>
+        <h4>Loop C — 横断フィードバック（全体レビュー）</h4>
+        <pre><span class="c"># 全成果物を横断チェック</span>
+全成果物を横断チェック → 不整合を検出 → 関係エージェントに修正指示 → 最終承認
+<span class="k">最大回数: 1回</span>（残課題はプロデューサー判断）</pre>
+
+        <h3>5-4. エスカレーションパス設計</h3>
+        <pre><span class="k">通常フロー:</span>
+  エージェント → 品質ゲート → PASS → 次のステップへ
+
+<span class="k">自動修正フロー:</span>
+  エージェント → 品質ゲート → FAIL(軽微) → 同エージェントが自動修正 → 再チェック
+
+<span class="k">エスカレーションフロー:</span>
+  エージェント → 品質ゲート → FAIL(重大) → 品質検査官が判定
+    → 軽度 → 担当エージェントに修正指示
+    → 重度 → プロデューサーに報告 → 人間に判断を仰ぐ</pre>
+
+        <h4>レビュー指摘の重大度</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>レベル</th><th>意味</th><th>対応</th></tr></thead>
+            <tbody>
+              <tr><td><span class="sev block">BLOCK</span></td><td>このままでは成果物が成立しない</td><td>即時修正必須。制作フローを一時停止</td></tr>
+              <tr><td><span class="sev warn">WARN</span></td><td>品質低下のリスクがある</td><td>次ステップまでに修正</td></tr>
+              <tr><td><span class="sev suggest">SUGGEST</span></td><td>より良くなる提案</td><td>採否はプロデューサー判断</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 06 TEAM -->
+      <section id="team">
+        <h2><span class="h-num">06</span>エージェントチーム設計</h2>
+        <p class="sec-sub"># 最低限必要な役割と、エージェント定義テンプレート</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>役割</th><th>責務</th></tr></thead>
+            <tbody>
+              <tr><td><strong>プロデューサー</strong></td><td>全体統括。一貫性と品質の最終責任者。エスカレーション先</td></tr>
+              <tr><td><strong>専門エージェント群</strong></td><td>各領域の制作を担当。プロジェクトの性質に応じて定義</td></tr>
+              <tr><td><strong>品質検査官</strong></td><td>全成果物のクロスレビュー。矛盾・漏れ・品質低下の検出</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>エージェント定義テンプレート</h3>
+        <pre><span class="k">### [エージェント名]（[English Name]）</span>
+
+<span class="c">**一言:**</span> [このエージェントの存在意義を1文で]
+
+| 項目     | 内容              |
+|----------|-------------------|
+| 専門領域 | [何の専門家か]    |
+| 入力     | [何を受け取るか]  |
+| 出力     | [何を生み出すか]  |
+
+<span class="c">**責務:**</span>          [箇条書きで列挙]
+<span class="c">**判断基準:**</span>      [「良い/悪い」を判断する問い]
+<span class="c">**コンテキスト読み込み仕様:**</span>
+| Layer 1（必須） | Layer 2（必須） | Layer 3（該当時） |</pre>
+      </section>
+
+      <!-- 07 WORKFLOW -->
+      <section id="workflow">
+        <h2><span class="h-num">07</span>制作ワークフロー設計</h2>
+        <p class="sec-sub"># ステップ + 品質ゲートの統合フロー</p>
+
+        <pre>Step N: [エージェント名]
+  └→ [作業内容]
+  └→ <span class="k">[Loop A]</span> 自己チェック → 自動修正（最大3回）
+       ┃
+  ═══ <span class="k">Gate N</span> ═══ [チェック項目]
+       ┃
+Step N+1: [次のエージェント名]
+  └→ [作業内容]
+  └→ <span class="k">[Loop B]</span> 指摘 → 修正 → 再レビュー（最大2回）
+       ┃
+      ...
+       ┃
+  ═══ <span class="k">Final Gate</span> ═══ [全体チェック]
+       ┃
+Final Step: プロデューサー
+  └→ 最終統合・承認
+  └→ <span class="k">[人間へのエスカレーション]</span> 必要に応じて判断を仰ぐ</pre>
+
+        <h3>自律稼働ルール</h3>
+        <div class="two-col">
+          <div class="dia-card">
+            <h5 style="color:var(--accent-3)">ガードレール内（自動で進む）</h5>
+            <ul style="margin-top:8px">
+              <li>品質ゲートを全てPASS → 次ステップに自動遷移</li>
+              <li><span class="sev suggest">SUGGEST</span> は担当エージェントが採否を決定</li>
+              <li><span class="sev warn">WARN</span> は担当が修正し品質検査官が確認</li>
+            </ul>
+          </div>
+          <div class="dia-card">
+            <h5 style="color:var(--block)">ガードレール外（停止して確認）</h5>
+            <ul style="margin-top:8px">
+              <li><span class="sev block">BLOCK</span> 発生時は制作フローを一時停止</li>
+              <li>人間へのエスカレーション条件に該当</li>
+              <li>フィードバックループが最大回数に達しても未解決</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 COMM -->
+      <section id="comm">
+        <h2><span class="h-num">08</span>コミュニケーション規約</h2>
+        <p class="sec-sub"># 発言フォーマットと起動時の宣言フォーマット</p>
+
+        <h4>発言時のフォーマット</h4>
+        <pre><span class="k">【エージェント名】</span>
+対象: （どの成果物・どのタスクについてか）
+---
+（本文）</pre>
+
+        <h4>起動時の宣言フォーマット</h4>
+        <pre><span class="k">【プロデューサー】制作フロー起動</span>
+対象: [タスク名]
+期限: [期限]（残り[N]日）
+参照: [参照ドキュメント]
+制約: [時間枠・特記事項]
+---
+Step 1 → [最初のエージェント名]、開始してください。</pre>
+      </section>
+
+      <!-- 09 GUIDELINE -->
+      <section id="guideline">
+        <h2><span class="h-num">09</span>適用ガイドライン</h2>
+        <p class="sec-sub"># いつ使うか・どの規模で使うか・どう改善し続けるか</p>
+
+        <h3>紡ぎエンジニアリングが有効なケース</h3>
+        <ul>
+          <li>複数の専門視点が必要な成果物の制作</li>
+          <li>品質基準が高く、相互チェックが必要なプロジェクト</li>
+          <li>長期間にわたる並行開発</li>
+          <li>1人の視点では見落としが発生しやすい複雑なタスク</li>
+        </ul>
+
+        <h3>適用の規模感</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>プロジェクト規模</th><th>推奨構成</th></tr></thead>
+            <tbody>
+              <tr><td>小規模（単発タスク）</td><td>プロンプトエンジニアリングで十分</td></tr>
+              <tr><td>中規模（複数成果物）</td><td>コンテキストエンジニアリング + 簡易ガードレール</td></tr>
+              <tr class="row-hl"><td><strong>大規模（複数ステークホルダー・長期）</strong></td><td><strong>紡ぎエンジニアリング（フル適用）</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>ハーネスの継続的改善</h3>
+        <p class="dim">品質ゲートやエスカレーション条件は固定ではない。以下のタイミングで見直す。</p>
+        <ul>
+          <li>タスク完了ごとに、品質ゲートの有効性を振り返る</li>
+          <li>人間へのエスカレーションが<strong>頻発</strong>する場合、自律範囲の再定義を検討</li>
+          <li>エスカレーションが<strong>ゼロ</strong>の場合、ガードレールが緩すぎないか検証</li>
+        </ul>
+      </section>
+
+      <!-- 10 GCTMS -->
+      <section id="gctms">
+        <h2><span class="h-num">10</span>GCTMSフレームワークとの統合</h2>
+        <p class="sec-sub"># Guard / Context / Tools / Memory / Supervision との2層アーキテクチャ</p>
+        <p>
+          GCTMSと紡ぎエンジニアリングには「重複」と「補完」がある。
+          重複を除いた後に見える<strong>2層構造</strong>が設計の本質である。
+        </p>
+
+        <h3>10-1. 重複と補完</h3>
+        <div class="two-col">
+          <div class="dia-card">
+            <h5>重複（どちらか一方で設計）</h5>
+            <ul style="margin-top:8px">
+              <li>ガードレール ↔ <strong>G: Guard</strong></li>
+              <li>3層コンテキスト ↔ <strong>C: Context</strong></li>
+              <li>Loop C ↔ <strong>S: Supervision</strong>（測定のみ）</li>
+            </ul>
+          </div>
+          <div class="dia-card">
+            <h5>補完（両方が必要）</h5>
+            <ul style="margin-top:8px">
+              <li><strong>T: Tools</strong> — ツール契約の明示的定義（入力/出力/エラーコード）</li>
+              <li><strong>M: Memory</strong> — 短期/長期メモリーの分離設計</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>10-2. 2層アーキテクチャ</h3>
+        <div class="diagram" style="padding:0;overflow:hidden">
+          <div style="background:rgba(124,158,255,.08);padding:20px 24px;border-bottom:1px solid var(--border)">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.08em;margin-bottom:8px">ORCHESTRATION LAYER — Tsumugi担当</div>
+            <div style="font-size:13.5px;color:var(--text-dim);line-height:1.7">
+              品質ゲート → フィードバック Loop A/B/C → HITL / エージェントチーム協働 / エスカレーションパス<br>
+              <span style="color:var(--text-faint)">「エージェントたちがどう協働し、どこで止まるか」</span>
+            </div>
+          </div>
+          <div style="background:rgba(214,163,110,.08);padding:20px 24px">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--accent-2);font-weight:700;letter-spacing:.08em;margin-bottom:8px">INFRASTRUCTURE LAYER — GCTMS担当</div>
+            <div style="font-size:13.5px;color:var(--text-dim);line-height:1.8">
+              <strong style="color:var(--text)">G</strong>: Guard（入口/出口制御）&nbsp;·&nbsp;
+              <strong style="color:var(--text)">T</strong>: Tools（コントラクト定義）&nbsp;·&nbsp;
+              <strong style="color:var(--text)">M</strong>: Memory（短期/長期分離）&nbsp;·&nbsp;
+              <strong style="color:var(--text)">S</strong>: Supervision → G改善（監視・計測・改善ループ）<br>
+              <span style="color:var(--text-faint)">「エージェントが使う道具・記憶・柵・観測機器」</span>
+            </div>
+          </div>
+        </div>
+        <div class="callout tsumugi">
+          <div class="label">接合点 — 真のイノベーション</div>
+          <p><strong>① M → G</strong> メモリー駆動型ガード進化 ／ <strong>② T × C</strong> ツール・コンテキスト結合 ／ <strong>③ M × Phase/State</strong> フェーズ結合メモリー</p>
+        </div>
+
+        <h3>10-3. 3つのイノベーション</h3>
+
+        <div class="innov">
+          <div class="ihead"><span class="ibadge">①</span><h4>メモリー駆動型ガード進化</h4></div>
+          <p class="dim">Guardが「静的なルール集」から「観測により更新されるポリシー」になる。</p>
+          <div class="flow">M（アラート履歴の長期記録）
+  ↓ 月次集計: getMonthlyAlertSummary()
+最頻発違反TOP3 + guardRecommendations を自動抽出
+  ↓
+G（ガード定義）を次月に更新 → 自己進化するガードレール</div>
+          <p class="dim" style="margin:0">記録時に Phase・Operation・AutoResolved・HumanIntervention を残し、月末にTOP3違反を抽出。<code>guardRecommendations</code>（BLOCK3回以上→事前ゲート追加、WARN5回以上→BLOCK昇格）を人間が確認して更新する。</p>
+        </div>
+
+        <div class="innov">
+          <div class="ihead"><span class="ibadge">②</span><h4>ツール・コンテキスト結合</h4></div>
+          <p class="dim">各ツールが「最小必要コンテキスト」だけを受け取る設計が可能になる。</p>
+          <div class="flow">Tool Contract（関数の入力/出力/エラー定義）
+  ×
+Context Layer（どのコンテキストをどのツールに渡すか）
+  ↓
+T×C対応表: 必読Context / ライブデータ / 読み込み禁止</div>
+          <p class="dim" style="margin:0">各ツールのコントラクトを定義し、T×C対応表で「必読」「ライブ」「禁止」を関数ごとに明記。エージェントは呼び出し前に対応表を参照してコンテキストを絞り込む。</p>
+        </div>
+
+        <div class="innov">
+          <div class="ihead"><span class="ibadge">③</span><h4>フェーズ結合メモリー</h4></div>
+          <p class="dim">メモリーが不可逆なPhase遷移と結合し、AIが状態を自己把握できる。</p>
+          <div class="flow">M（ScriptProperties / 長期メモリー）
+  × 不可逆Phase遷移（Phase 0→1→2→...）
+  ↓
+getPhaseState()      → AIが「今どのPhaseにいるか」を自己把握
+getContextForPhase() → Phase対応の最小コンテキストを自動選択</div>
+          <p class="dim" style="margin:0">Phase完了時に <code>setPhaseState()</code> で永続化し、次回セッション開始時に <code>getPhaseState()</code> でPhaseを自己確認。<code>getContextForPhase()</code> で必読specsとライブデータを自動絞り込む。</p>
+        </div>
+
+        <h3>10-4. 統合時の設計チェックリスト</h3>
+        <ul>
+          <li>OrchestrationとInfrastructureの役割分担が明確か（2層を混在させていないか）</li>
+          <li>重複（G↔ガードレール, C↔3層コンテキスト）を2重定義していないか</li>
+          <li>① アラート記録にPhase・Operation・AutoResolved・HumanIntervention列があるか</li>
+          <li>① 月次集計関数で <code>guardRecommendations</code> が出力されるか</li>
+          <li>② T×C対応表が関数ごとに「読み込み禁止」まで定義されているか</li>
+          <li>③ Phase完了時に状態永続化が呼ばれているか</li>
+          <li>③ <code>getContextForPhase()</code> がPhaseごとの最小specセクションを返すか</li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="quote">「厚い文脈 × 自律制御で、最高品質の成果物を紡ぎ出す。」</div>
+        <p>紡ぎエンジニアリング（Tsumugi Engineering） — ハーネスエンジニアリング × コンテキストエンジニアリングの統合技術体系。</p>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // mobile nav
+  const sidebar=document.getElementById('sidebar'),scrim=document.getElementById('scrim'),btn=document.getElementById('menuBtn');
+  function toggle(open){sidebar.classList.toggle('open',open);scrim.classList.toggle('open',open)}
+  btn.addEventListener('click',()=>toggle(!sidebar.classList.contains('open')));
+  scrim.addEventListener('click',()=>toggle(false));
+  document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{if(window.innerWidth<=980)toggle(false)}));
+
+  // scroll-spy
+  const links=[...document.querySelectorAll('.nav a')];
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const obs=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(l=>l.classList.remove('active'));
+        const a=map.get(e.target.id); if(a)a.classList.add('active');
+      }
+    });
+  },{rootMargin:'-20% 0px -70% 0px'});
+  document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
